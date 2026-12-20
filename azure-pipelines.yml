@@ -3,30 +3,34 @@
 # Add steps that build, run tests, deploy, and more:
 # https://aka.ms/yaml
 
+
 trigger:
-- main
+  - main
 
 pool:
-  vmImage: ubuntu-latest
-variables:
-  dockerRegistryServiceConnection: 'pra-svc'
-  containerRegistry: 'prakashacrs.azurecr.io'
-  repository: 'praimg'
-  dockerfilepath: '$(Build.SourcesDirectory)/Dockerfile'
-  buildContext: '$(Build.SourcesDirectory)'
-  tag: '$(Build.BuildId)'
- - stage: buildstage
-    displayName: Docker Build Stage
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: DockerBuild
+    displayName: 'Docker Build Stage'
 
     jobs:
-      - job: buildjob
-        displayName: Docker Build and Push
+      - job: Build
+        displayName: 'Docker Build and Push'
 
         steps:
-           - task: Docker@2
-             inputs:
-               containerRegistry: 'pra-svc'
-               repository: 'prakashacrs.azurecr.io'
-               command: 'buildAndPush'
-               Dockerfile: '**/Dockerfile'
-               buildContext: 'Build.SourcesDirectory'
+          - task: Docker@2
+            displayName: 'Build and Push Image to ACR'
+            inputs:
+              containerRegistry: 'pra-svc'
+              repository: 'prakash'
+              command: 'buildAndPush'
+              Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
+              buildContext: '$(Build.SourcesDirectory)'
+              tags: |
+                latest
+                $(Build.BuildId)
+
+
+
+
